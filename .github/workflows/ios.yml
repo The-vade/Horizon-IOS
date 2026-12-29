@@ -1,4 +1,4 @@
-name: iOS CI
+name: Horizon iOS Beta
 
 on:
   push:
@@ -11,39 +11,62 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-ci-${{ github.ref }}
+  group: horizon-ios-beta-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  rust:
-    name: Rust bridge tests
+  launcher:
+    name: Build SwiftUI launcher
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Test bridge
-        run: cargo test --manifest-path engine-bridge/Cargo.toml --locked
-
-  ios-simulator:
-    name: iOS Simulator build
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Show Xcode version
+      - name: Show toolchain
         run: xcodebuild -version
-      - name: Build app
+      - name: Build launcher for iOS Simulator
         run: |
           xcodebuild \
             -project ios/HorizonIOS.xcodeproj \
             -scheme HorizonIOS \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath build/Launcher \
             CODE_SIGNING_ALLOWED=NO \
             build
-      - name: Upload simulator app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HorizonIOS-launcher-simulator
+          path: build/Launcher/Build/Products/Debug-iphonesimulator/HorizonIOS.app
+          if-no-files-found: error
+
+  horizon-engine:
+    name: Build upstream Horizon engine
+    runs-on: macos-15
+    steps:
+      - name: Checkout this project
+        uses: actions/checkout@v4
+      - name: Checkout Horizon upstream
+        run: |
+          git clone --depth 1 https://github.com/horizon-rust/horizon.git upstream/horizon
+          git -C upstream/horizon rev-parse HEAD | tee upstream-horizon-commit.txt
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - name: Build real Horizon engine for iPhone
+        working-directory: upstream/horizon
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+        run: cargo build --profile fast -p horizon-ios --target aarch64-apple-ios --target-dir target/device
+      - name: Build and package Horizon Simulator host
+        working-directory: upstream/horizon
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+        run: bash ios/sim/build.sh
+      - name: Upload engine outputs
         uses: actions/upload-artifact@v4
         with:
-          name: HorizonIOS-simulator
-          path: build/DerivedData/Build/Products/Debug-iphonesimulator/HorizonIOS.app
+          name: Horizon-engine-ios-preview
+          path: |
+            upstream/horizon/target/ios-sim/HorizonSim.app
+            upstream/horizon/target/device/aarch64-apple-ios/fast/libhorizon_ios.dylib
+            upstream-horizon-commit.txt
           if-no-files-found: error
