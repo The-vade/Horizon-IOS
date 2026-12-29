@@ -1,0 +1,12 @@
+[package]
+name = "horizon-ios-bridge"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "C ABI boundary for the Horizon iOS frontend"
+
+[lib]
+name = "horizon_ios_bridge"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
