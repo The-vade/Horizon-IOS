@@ -5,7 +5,7 @@ import SwiftUI
 // Original project: https://github.com/starling-client/starling
 // Preserve this attribution when redistributing this adaptation.
 
-enum HorizonTouchMode: String, CaseIterable, Codable, Identifiable {
+enum HorizonTouchMode: String, CaseIterable, Codable, Identifiable, Hashable {
     case crosshair, tap, dpad
     var id: String { rawValue }
     var title: String {
@@ -17,7 +17,7 @@ enum HorizonTouchMode: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-enum HorizonTouchControl: String, CaseIterable, Codable, Identifiable {
+enum HorizonTouchControl: String, CaseIterable, Codable, Identifiable, Hashable {
     case move, sprint, jump, sneak, attack, use, chat, pause, settings
     case inventory, debug, perspective, offhand, shield
     var id: String { rawValue }
@@ -141,6 +141,7 @@ struct HorizonTouchView: View {
     @State private var selectedSlot = 0
     @State private var editing = false
     @State private var selectedControl: HorizonTouchControl = .jump
+    @State private var dragOrigins: [HorizonTouchControl: CGPoint] = [:]
 
     var body: some View {
         GeometryReader { proxy in
@@ -209,7 +210,7 @@ struct HorizonTouchView: View {
         let active = held.contains(control)
         Group {
             if control == .move {
-                movementControl(diameter: max(72, diameter))
+                settings.mode == .dpad ? dpadControl(diameter: max(82, diameter)) : movementControl(diameter: max(72, diameter))
             } else {
                 VStack(spacing: 3) {
                     Image(systemName: control.symbol).font(.system(size: max(12, diameter * 0.27), weight: .semibold))
@@ -232,11 +233,13 @@ struct HorizonTouchView: View {
             .onChanged { value in
                 guard editing else { return }
                 var p = settings.placements[control] ?? .standard(control)
-                p.x = min(0.98, max(0.02, (point.x * size.width + value.translation.width) / size.width))
-                p.y = min(0.98, max(0.02, (point.y * size.height + value.translation.height) / size.height))
+                let origin = dragOrigins[control] ?? CGPoint(x: point.x * size.width, y: point.y * size.height)
+                dragOrigins[control] = origin
+                p.x = min(0.98, max(0.02, (origin.x + value.translation.width) / size.width))
+                p.y = min(0.98, max(0.02, (origin.y + value.translation.height) / size.height))
                 settings.placements[control] = p
             }
-            .onEnded { _ in if editing { persist() } },
+            .onEnded { _ in if editing { dragOrigins.removeValue(forKey: control); persist() } },
             including: editing ? .all : .none)
         .overlay(alignment: .top) {
             if editing {
@@ -244,6 +247,37 @@ struct HorizonTouchView: View {
                     .padding(3).background(.black.opacity(0.75), in: Capsule()).offset(y: -diameter / 2 - 13)
             }
         }
+    }
+
+    private func dpadControl(diameter: CGFloat) -> some View {
+        let cell = diameter * 0.32
+        return VStack(spacing: 3) {
+            dpadArrow("chevron.up", vector: CGSize(width: 0, height: -1), size: cell)
+            HStack(spacing: 3) {
+                dpadArrow("chevron.left", vector: CGSize(width: -1, height: 0), size: cell)
+                RoundedRectangle(cornerRadius: 7).fill(.white.opacity(0.13)).frame(width: cell, height: cell)
+                dpadArrow("chevron.right", vector: CGSize(width: 1, height: 0), size: cell)
+            }
+            dpadArrow("chevron.down", vector: CGSize(width: 0, height: 1), size: cell)
+        }
+        .padding(5)
+        .background(.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func dpadArrow(_ symbol: String, vector: CGSize, size: CGFloat) -> some View {
+        Image(systemName: symbol).font(.system(size: 13, weight: .black))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(.white.opacity(held.contains(.move) ? 0.3 : 0.13), in: RoundedRectangle(cornerRadius: 7))
+            .onLongPressGesture(minimumDuration: 0, pressing: { pressing in
+                if pressing {
+                    held.insert(.move)
+                    moveVector = vector
+                } else {
+                    held.remove(.move)
+                    moveVector = .zero
+                }
+            }, perform: {})
     }
 
     private func movementControl(diameter: CGFloat) -> some View {
