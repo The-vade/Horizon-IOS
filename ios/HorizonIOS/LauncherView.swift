@@ -69,8 +69,7 @@ struct LauncherView: View {
     private var playPanel: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Your worlds.
-Your controls.")
+                Text("Your worlds.\nYour controls.")
                     .font(.system(size: 35, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Text("A native iOS launcher for the Horizon engine.")
