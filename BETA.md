@@ -7,7 +7,7 @@ This repository is the iOS launcher shell and integration pipeline for the upstr
 - `HorizonIOS-launcher-simulator`: the SwiftUI launcher prototype, built for the iOS Simulator.
 - `Horizon-engine-ios-preview`: the upstream Horizon simulator host app plus the arm64 iPhone engine dynamic library, built from the same upstream checkout.
 
-The engine build is real upstream code, not the former placeholder bridge. The upstream checkout commit is saved as a workflow artifact so a build can be reproduced.
+The engine build is real upstream code, not the former placeholder bridge. It is pinned to upstream commit `fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6`; the checked-out commit is also saved as a workflow artifact.
 
 ## Important limits of this preview
 
