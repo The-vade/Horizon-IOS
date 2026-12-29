@@ -1,0 +1,17 @@
+# Xcode
+.DS_Store
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+
+# Rust
+/target/
+**/target/
+
+# Signing material — never commit these
+*.p12
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
