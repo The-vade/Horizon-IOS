@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LauncherView: View {
     @State private var selectedTab: LauncherTab = .play
-    @State private var selectedVersion = "26.3"
+    @State private var selectedVersion = "26.4.1"
     @State private var showControls = false
     @State private var showInstallNotice = false
 
@@ -129,7 +129,7 @@ Your controls.")
             Text("Version selection UI. Official metadata and download/install support will be implemented in a later milestone.")
                 .font(.system(size: 14))
                 .foregroundStyle(.white.opacity(0.58))
-            ForEach(["26.3", "26.2", "Latest release"], id: \.self) { version in
+            ForEach(["26.4.1", "26.3", "26.2"], id: \.self) { version in
                 Button {
                     selectedVersion = version
                 } label: {
