@@ -38,5 +38,12 @@ jobs:
             -scheme HorizonIOS \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HorizonIOS-simulator
+          path: build/DerivedData/Build/Products/Debug-iphonesimulator/HorizonIOS.app
+          if-no-files-found: error
