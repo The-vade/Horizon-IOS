@@ -228,14 +228,16 @@ struct HorizonTouchView: View {
         }
         .opacity(placement.opacity)
         .position(x: point.x * size.width, y: point.y * size.height)
-        .gesture(editing ? DragGesture(minimumDistance: 0)
+        .simultaneousGesture(DragGesture(minimumDistance: 0)
             .onChanged { value in
+                guard editing else { return }
                 var p = settings.placements[control] ?? .standard(control)
                 p.x = min(0.98, max(0.02, (point.x * size.width + value.translation.width) / size.width))
                 p.y = min(0.98, max(0.02, (point.y * size.height + value.translation.height) / size.height))
                 settings.placements[control] = p
             }
-            .onEnded { _ in persist() } : nil)
+            .onEnded { _ in if editing { persist() } },
+            including: editing ? .all : .none)
         .overlay(alignment: .top) {
             if editing {
                 Text(control.title).font(.system(size: 8, weight: .bold))
