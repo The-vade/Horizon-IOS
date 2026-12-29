@@ -20,7 +20,7 @@
 		C10000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
-/* Begin PBPGroup section */
+/* Begin PBXGroup section */
 		D10000000000000000000001 = {isa = PBXGroup; children = (D10000000000000000000002 /* HorizonIOS */, D10000000000000000000003 /* Products */, ); sourceTree = "<group>"; };
 		D10000000000000000000002 /* HorizonIOS */ = {isa = PBXGroup; children = (B10000000000000000000001 /* HorizonIOSApp.swift */, B10000000000000000000002 /* LauncherView.swift */, ); path = HorizonIOS; sourceTree = "<group>"; };
 		D10000000000000000000003 /* Products */ = {isa = PBXGroup; children = (B10000000000000000000003 /* HorizonIOS.app */, ); name = Products; sourceTree = "<group>"; };
