@@ -211,184 +211,182 @@ private enum LauncherTab: String, CaseIterable, Identifiable {
 }
 
 private struct TouchControlsPreview: View {
-    @State private var moveVector = CGSize.zero
-    @State private var lookDelta = CGSize.zero
-    @State private var activeButtons: Set<String> = []
-    @State private var scheme = "Joystick + crosshair"
-    @State private var showEditor = false
-    @State private var opacity = 0.82
-    @State private var buttonSize = 1.0
+    @State private var move = CGSize.zero
+    @State private var look = CGSize.zero
+    @State private var held: Set<String> = []
+    @State private var selectedSlot = 0
+    @State private var editing = false
+    @State private var fixedJoystick = true
+    @State private var sensitivity = 1.0
+    @State private var buttonScale = 1.0
+    @State private var hudOpacity = 0.88
 
-    private let actions = [
-        ("JUMP", "arrow.up", "jump"),
-        ("SNEAK", "figure crouching", "sneak"),
-        ("SPRINT", "hare.fill", "sprint"),
-        ("ATTACK", "hand.raised.fill", "attack"),
-        ("USE", "hand.tap.fill", "use"),
-        ("INVENTORY", "backpack.fill", "inventory"),
-        ("CHAT", "bubble.left.fill", "chat"),
-        ("F3", "ant.fill", "debug")
-    ]
+    private let slots = Array(0..<9)
 
     var body: some View {
-        GeometryReader { proxy in
+        GeometryReader { geo in
             ZStack {
-                Color(red: 0.035, green: 0.05, blue: 0.075).ignoresSafeArea()
+                Color(red: 0.025, green: 0.035, blue: 0.055).ignoresSafeArea()
                 VStack(spacing: 0) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("TOUCH CONTROLS")
-                                .font(.system(size: 12, weight: .black)).tracking(2).foregroundStyle(.cyan)
-                            Text("Starling-style layout · interactive prototype")
-                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
-                        }
-                        Spacer()
-                        Button { showEditor.toggle() } label: {
-                            Label("Edit", systemImage: "slider.horizontal.3")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.white).padding(9)
-                                .background(.white.opacity(0.1), in: Capsule())
-                        }
-                    }
-                    .padding(.horizontal, 18).padding(.top, 16)
-
-                    if showEditor {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Picker("Control scheme", selection: $scheme) {
-                                Text("Joystick + crosshair").tag("Joystick + crosshair")
-                                Text("Joystick + tap").tag("Joystick + tap")
-                                Text("D-pad + crosshair").tag("D-pad + crosshair")
-                                Text("D-pad + tap").tag("D-pad + tap")
-                            }.pickerStyle(.menu).tint(.cyan)
-                            HStack {
-                                Text("Button size").font(.caption)
-                                Slider(value: $buttonSize, in: 0.75...1.3)
-                            }
-                            HStack {
-                                Text("HUD opacity").font(.caption)
-                                Slider(value: $opacity, in: 0.35...1)
-                            }
-                        }
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 18).padding(.top, 10)
-                    }
-
+                    header
+                    if editing { editor }
                     ZStack {
-                        RoundedRectangle(cornerRadius: 18)
+                        RoundedRectangle(cornerRadius: 22)
                             .fill(Color.white.opacity(0.025))
-                            .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(0.07)))
+                            .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.08)))
                         VStack {
                             HStack {
-                                Text("SURVIVAL").font(.system(size: 9, weight: .black)).tracking(1.4)
+                                Text("HORIZON HUD").font(.system(size: 10, weight: .black)).tracking(1.8)
                                 Spacer()
-                                Text("XYZ  128 / 64 / -32").font(.system(size: 9, design: .monospaced))
+                                Text("PREVIEW").font(.system(size: 9, weight: .bold)).tracking(1.2)
                             }
                             .foregroundStyle(.white.opacity(0.35))
-                            Spacer()
-                            HStack(alignment: .bottom) {
-                                joystick
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 10) {
-                                    HStack(spacing: 7) {
-                                        hudButton("JUMP", icon: "arrow.up", id: "jump", diameter: 58)
-                                        hudButton("SNEAK", icon: "figure.crouching", id: "sneak", diameter: 48)
-                                    }
-                                    HStack(spacing: 7) {
-                                        hudButton("ATTACK", icon: "hand.raised.fill", id: "attack", diameter: 58)
-                                        hudButton("USE", icon: "hand.tap.fill", id: "use", diameter: 58)
-                                    }
-                                }
+                            Spacer(minLength: 8)
+                            HStack(alignment: .bottom, spacing: 12) {
+                                movementPad
+                                Spacer(minLength: 0)
+                                actionCluster
                             }
                             HStack(spacing: 5) {
-                                ForEach(0..<9) { slot in
-                                    RoundedRectangle(cornerRadius: 5)
-                                        .fill(slot == 0 ? Color.cyan.opacity(0.28) : .white.opacity(0.08))
-                                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(slot == 0 ? .cyan : .white.opacity(0.18), lineWidth: 1))
-                                        .frame(height: 27)
-                                        .overlay(Text("\(slot + 1)").font(.system(size: 9, weight: .bold)).foregroundStyle(.white.opacity(0.65)))
+                                ForEach(slots, id: \.self) { slot in
+                                    Button { selectedSlot = slot } label: {
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .fill(selectedSlot == slot ? Color.cyan.opacity(0.28) : .white.opacity(0.07))
+                                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(selectedSlot == slot ? .cyan : .white.opacity(0.18), lineWidth: selectedSlot == slot ? 1.5 : 1))
+                                            .overlay(Text("\(slot + 1)").font(.system(size: 9, weight: .bold)).foregroundStyle(.white.opacity(0.8)))
+                                            .frame(height: 31)
+                                    }.buttonStyle(.plain)
                                 }
                             }
-                            .padding(.top, 12)
+                            .padding(.top, 16)
                         }
-                        .padding(12)
+                        .padding(14)
                     }
                     .padding(12)
                     .frame(maxHeight: .infinity)
-
                     HStack(spacing: 8) {
-                        statusPill("MOVE", value: String(format: "%.2f, %.2f", moveVector.width, moveVector.height))
-                        statusPill("LOOK", value: String(format: "%.0f, %.0f", lookDelta.width, lookDelta.height))
-                        statusPill("HELD", value: activeButtons.sorted().joined(separator: ", ").isEmpty ? "—" : activeButtons.sorted().joined(separator: ", "))
-                    }
-                    .padding(.horizontal, 14).padding(.bottom, 12)
+                        readout("MOVE", String(format: "%.2f / %.2f", move.width, move.height))
+                        readout("LOOK", String(format: "%.0f / %.0f", look.width, look.height))
+                        readout("INPUT", held.sorted().joined(separator: ", ").isEmpty ? "IDLE" : held.sorted().joined(separator: ", "))
+                    }.padding(.horizontal, 12).padding(.bottom, 12)
                 }
             }
             .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 8)
-                    .onChanged { value in
-                        lookDelta = CGSize(width: value.translation.width, height: value.translation.height)
-                    }
-                    .onEnded { _ in lookDelta = .zero }
-            )
+            .simultaneousGesture(DragGesture(minimumDistance: 5)
+                .onChanged { value in
+                    look = CGSize(width: value.translation.width * sensitivity, height: value.translation.height * sensitivity)
+                }
+                .onEnded { _ in look = .zero })
         }
         .preferredColorScheme(.dark)
     }
 
-    private var joystick: some View {
-        GeometryReader { geo in
-            let side: CGFloat = 126
+    private var header: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("TOUCH LAB").font(.system(size: 13, weight: .black)).tracking(2.2).foregroundStyle(.cyan)
+                Text("Custom Horizon control system").font(.system(size: 10)).foregroundStyle(.white.opacity(0.48))
+            }
+            Spacer()
+            Button { editing.toggle() } label: {
+                Label(editing ? "Done" : "Customize", systemImage: editing ? "checkmark" : "slider.horizontal.3")
+                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
+                    .background(.white.opacity(0.09), in: Capsule())
+            }
+        }.padding(.horizontal, 18).padding(.top, 16)
+    }
+
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Toggle("Fixed joystick", isOn: $fixedJoystick).tint(.cyan)
+            HStack {
+                Text("Camera sensitivity")
+                Slider(value: $sensitivity, in: 0.3...2.5)
+            }
+            HStack {
+                Text("Button scale")
+                Slider(value: $buttonScale, in: 0.7...1.35)
+            }
+            HStack {
+                Text("HUD opacity")
+                Slider(value: $hudOpacity, in: 0.3...1)
+            }
+        }
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(.white.opacity(0.85))
+        .padding(13)
+        .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 14).padding(.top, 12)
+    }
+
+    private var movementPad: some View {
+        GeometryReader { proxy in
+            let side: CGFloat = 118
             ZStack {
-                Circle().fill(.white.opacity(0.07))
-                Circle().stroke(.white.opacity(0.28), lineWidth: 1.5)
-                Circle().fill(.white.opacity(0.10)).frame(width: 76, height: 76)
-                Circle().fill(.white.opacity(0.65))
-                    .frame(width: 43, height: 43)
-                    .offset(x: moveVector.width * 38, y: moveVector.height * 38)
+                Circle().fill(.white.opacity(0.055))
+                Circle().stroke(.white.opacity(0.22), lineWidth: 1.3)
+                Circle().fill(.white.opacity(0.07)).frame(width: 76, height: 76)
+                Circle().fill(.white.opacity(0.78)).frame(width: 39, height: 39)
+                    .offset(x: move.width * 34, y: move.height * 34)
             }
             .frame(width: side, height: side)
-            .position(x: geo.size.width / 2, y: geo.size.height / 2)
+            .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
             .contentShape(Circle())
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    let radius: CGFloat = 42
-                    moveVector = CGSize(
-                        width: max(-1, min(1, value.translation.width / radius)),
-                        height: max(-1, min(1, value.translation.height / radius))
-                    )
+                    let radius: CGFloat = 40
+                    move = CGSize(width: max(-1, min(1, value.translation.width / radius)),
+                                  height: max(-1, min(1, value.translation.height / radius)))
                 }
-                .onEnded { _ in moveVector = .zero })
+                .onEnded { _ in move = .zero })
         }
-        .frame(width: 132, height: 132)
-        .opacity(opacity)
+        .frame(width: 124, height: 124)
+        .opacity(hudOpacity)
     }
 
-    private func hudButton(_ title: String, icon: String, id: String, diameter: CGFloat) -> some View {
-        let held = activeButtons.contains(id)
-        return VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 17 * buttonSize, weight: .bold))
-            Text(title).font(.system(size: 7 * buttonSize, weight: .black)).tracking(0.5)
+    private var actionCluster: some View {
+        VStack(alignment: .trailing, spacing: 9) {
+            HStack(spacing: 8) {
+                actionButton("JUMP", symbol: "arrow.up", id: "JUMP", size: 57)
+                actionButton("SNEAK", symbol: "figure.crouching", id: "SNEAK", size: 48)
+            }
+            HStack(spacing: 8) {
+                actionButton("ATTACK", symbol: "hand.raised.fill", id: "ATTACK", size: 57)
+                actionButton("USE", symbol: "hand.tap.fill", id: "USE", size: 57)
+            }
+            HStack(spacing: 8) {
+                actionButton("SPRINT", symbol: "hare.fill", id: "SPRINT", size: 43)
+                actionButton("INV", symbol: "backpack.fill", id: "INVENTORY", size: 43)
+            }
+        }
+    }
+
+    private func actionButton(_ title: String, symbol: String, id: String, size: CGFloat) -> some View {
+        let active = held.contains(id)
+        return VStack(spacing: 3) {
+            Image(systemName: symbol).font(.system(size: 16 * buttonScale, weight: .bold))
+            Text(title).font(.system(size: 7 * buttonScale, weight: .black)).tracking(0.4)
         }
         .foregroundStyle(.white)
-        .frame(width: diameter * buttonSize, height: diameter * buttonSize)
-        .background(held ? Color.cyan.opacity(0.55) : Color.white.opacity(0.13), in: Circle())
-        .overlay(Circle().stroke(.white.opacity(held ? 0.65 : 0.22), lineWidth: 1))
-        .opacity(opacity)
-        .scaleEffect(held ? 0.94 : 1)
+        .frame(width: size * buttonScale, height: size * buttonScale)
+        .background(active ? Color.cyan.opacity(0.52) : Color.white.opacity(0.12), in: Circle())
+        .overlay(Circle().stroke(.white.opacity(active ? 0.72 : 0.2), lineWidth: 1))
+        .opacity(hudOpacity)
+        .scaleEffect(active ? 0.94 : 1)
         .gesture(DragGesture(minimumDistance: 0)
-            .onChanged { _ in activeButtons.insert(id) }
-            .onEnded { _ in activeButtons.remove(id) })
-        .accessibilityLabel(title)
+            .onChanged { _ in held.insert(id) }
+            .onEnded { _ in held.remove(id) })
     }
 
-    private func statusPill(_ title: String, value: String) -> some View {
+    private func readout(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.system(size: 7, weight: .black)).foregroundStyle(.cyan.opacity(0.8))
-            Text(value).font(.system(size: 8, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+            Text(title).font(.system(size: 7, weight: .black)).foregroundStyle(.cyan)
+            Text(value).font(.system(size: 8, weight: .medium, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.72)).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+        .padding(8).background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
