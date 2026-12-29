@@ -8,11 +8,13 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* HorizonIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* HorizonIOSApp.swift */; };
 		A10000000000000000000002 /* LauncherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* LauncherView.swift */; };
+		A10000000000000000000003 /* HorizonTouch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* HorizonTouch.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B10000000000000000000001 /* HorizonIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorizonIOSApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* LauncherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherView.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* HorizonTouch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorizonTouch.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* HorizonIOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HorizonIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -22,7 +24,7 @@
 
 /* Begin PBXGroup section */
 		D10000000000000000000001 = {isa = PBXGroup; children = (D10000000000000000000002 /* HorizonIOS */, D10000000000000000000003 /* Products */, ); sourceTree = "<group>"; };
-		D10000000000000000000002 /* HorizonIOS */ = {isa = PBXGroup; children = (B10000000000000000000001 /* HorizonIOSApp.swift */, B10000000000000000000002 /* LauncherView.swift */, ); path = HorizonIOS; sourceTree = "<group>"; };
+		D10000000000000000000002 /* HorizonIOS */ = {isa = PBXGroup; children = (B10000000000000000000001 /* HorizonIOSApp.swift */, B10000000000000000000002 /* LauncherView.swift */, B10000000000000000000004 /* HorizonTouch.swift */, ); path = HorizonIOS; sourceTree = "<group>"; };
 		D10000000000000000000003 /* Products */ = {isa = PBXGroup; children = (B10000000000000000000003 /* HorizonIOS.app */, ); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -39,7 +41,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		C10000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* HorizonIOSApp.swift in Sources */, A10000000000000000000002 /* LauncherView.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		C10000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* HorizonIOSApp.swift in Sources */, A10000000000000000000002 /* LauncherView.swift in Sources */, A10000000000000000000003 /* HorizonTouch.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
