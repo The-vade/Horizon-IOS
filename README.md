@@ -20,9 +20,10 @@ Run the workflow from the repository's **Actions** tab using **Run workflow**, o
 - Native SwiftUI launcher UI with Play / Versions / Settings sections.
 - Starling-inspired touch HUD preview.
 - Real upstream iOS engine compilation in CI, using Horizon's iOS-specific Rust crate and iOS `winit` port.
-- Separate minimal upstream simulator host for exercising the engine.
+- Upstream iOS touch-input implementation: virtual joystick, drag-to-look, tap-to-use, hold-to-attack, hotbar selection and in-game HUD actions.
+- Separate minimal upstream simulator host for exercising the engine and its built-in touch handling.
 
-Not implemented yet: loading the engine from the launcher, forwarding touch input into gameplay, Minecraft version installation, Microsoft or Ely.by authentication, Java ZIP resource-pack installation, signed device IPA distribution.
+Not implemented yet: loading the engine from the SwiftUI launcher, exposing a touch-layout editor in that launcher, Minecraft version installation, Microsoft or Ely.by authentication, Java ZIP resource-pack installation, signed device IPA distribution. Touch input itself already exists in the pinned upstream iOS engine.
 
 ## Build the launcher locally
 
